@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zelda Platformer Adventure</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background: #0a5f0a;
+            font-family: 'Press Start 2P', cursive;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            color: #fff;
+            padding: 20px;
+        }
+        
+        .game-container {
+            background: #1a1a1a;
+            border: 8px solid #8b7355;
+            box-shadow: 
+                0 0 0 4px #d4af37,
+                0 0 20px rgba(212, 175, 55, 0.5),
+                inset 0 0 30px rgba(0, 0, 0, 0.8);
+            padding: 20px;
+            border-radius: 10px;
+            max-width: 900px;
+        }
+        
+        .game-header {
+            background: linear-gradient(180deg, #2a5f2a 0%, #1a4f1a 100%);
+            border: 4px solid #d4af37;
+            padding: 15px;
+            margin-bottom: 20px;
+            text-align: center;
+            box-shadow: 
+                inset 0 2px 10px rgba(212, 175, 55, 0.3),
+                0 4px 8px rgba(0, 0, 0, 0.5);
+        }
+        
+        .game-title {
+            color: #d4af37;
+            font-size: 24px;
+            text-shadow: 
+                2px 2px 0 #000,
+                3px 3px 10px rgba(212, 175, 55, 0.8);
+            margin-bottom: 10px;
+        }
+        
+        .game-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            gap: 20px;
+        }
+        
+        .stat-item {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #8b7355;
+            padding: 8px 15px;
+            border-radius: 5px;
+            font-size: 12px;
+            color: #fff;
+        }
+        
+        .stat-label {
+            color: #d4af37;
+        }
+        
+        #gameCanvas {
+            display: block;
+            background: #87ceeb;
+            border: 4px solid #d4af37;
+            box-shadow: 
+                inset 0 0 30px rgba(0, 0, 0, 0.3),
+                0 4px 8px rgba(0, 0, 0, 0.5);
+            image-rendering: pixelated;
+            image-rendering: crisp-edges;
+        }
+        
+        .controls {
+            background: linear-gradient(180deg, #2a5f2a 0%, #1a4f1a 100%);
+            border: 4px solid #d4af37;
+            padding: 15px;
+            margin-top: 20px;
+            text-align: center;
+            box-shadow: 
+                inset 0 2px 10px rgba(212, 175, 55, 0.3),
+                0 4px 8px rgba(0, 0, 0, 0.5);
+        }
+        
+        .controls h3 {
+            color: #d4af37;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 0 #000;
+        }
+        
+        .control-keys {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            font-size: 11px;
+            flex-wrap: wrap;
+        }
+        
+        .key {
+            background: rgba(0, 0, 0, 0.5);
+            border: 2px solid #8b7355;
+            padding: 8px 12px;
+            border-radius: 5px;
+            color: #fff;
+        }
+        
+        .key span {
+            color: #d4af37;
+            font-weight: bold;
+        }
+        
+        .game-message {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.95);
+            border: 4px solid #d4af37;
+            padding: 30px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 16px;
+            color: #d4af37;
+            box-shadow: 0 0 30px rgba(212, 175, 55, 0.8);
+            z-index: 1000;
+            display: none;
+        }
+        
+        .game-message.show {
+            display: block;
+        }
+        
+        .game-message button {
+            margin-top: 20px;
+            padding: 10px 20px;
+            background: #2a5f2a;
+            border: 2px solid #d4af37;
+            color: #d4af37;
+            font-family: 'Press Start 2P', cursive;
+            font-size: 12px;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        
+        .game-message button:hover {
+            background: #3a7f3a;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+        }
+        
+        .triforce {
+            display: inline-block;
+            color: #d4af37;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+        
+        @media (max-width: 768px) {
+            .game-title {
+                font-size: 16px;
+            }
+            
+            .stat-item {
+                font-size: 10px;
+                padding: 6px 10px;
+            }
+            
+            .controls h3 {
+                font-size: 12px;
+            }
+            
+            .key {
+                font-size: 9px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="game-header">
+            <h1 class="game-title"><span class="triforce">▲</span> ZELDA PLATFORMER <span class="triforce">▲</span></h1>
+            <div class="game-stats">
+                <div class="stat-item">
+                    <span class="stat-label">SCORE:</span> <span id="score">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">COINS:</span> <span id="coins">0</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-label">TIME:</span> <span id="time">0</span>
+                </div>
+            </div>
+        </div>
+        
+        <canvas id="gameCanvas" width="800" height="500"></canvas>
+        
+        <div class="controls">
+            <h3>CONTROLS</h3>
+            <div class="control-keys">
+                <div class="key"><span>←</span> Move Left</div>
+                <div class="key"><span>→</span> Move Right</div>
+                <div class="key"><span>SPACE</span> Jump</div>
+                <div class="key"><span>R</span> Restart</div>
+            </div>
+        </div>
+    </div>
+    
+    <div id="gameMessage" class="game-message">
+        <div id="messageText"></div>
+        <button id="restartBtn">CONTINUE</button>
+    </div>
+    
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Game state
+        const game = {
+            score: 0,
+            coins: 0,
+            time: 0,
+            gameOver: false,
+            victory: false
+        };
+        
+        // Player object
+        const player = {
+            x: 50,
+            y: 350,
+            width: 30,
+            height: 40,
+            speed: 5,
+            velocityY: 0,
+            velocityX: 0,
+            jumping: false,
+            grounded: false,
+            direction: 1, // 1 = right, -1 = left
+            animFrame: 0,
+            animCounter: 0
+        };
+        
+        // Game physics
+        const gravity = 0.6;
+        const jumpStrength = -13;
+        const friction = 0.8;
+        const maxSpeed = 8;
+        
+        // Platforms
+        const platforms = [
+            { x: 0, y: 450, width: 300, height: 50, color: '#2a5f2a' },
+            { x: 350, y: 450, width: 150, height: 50, color: '#2a5f2a' },
+            { x: 550, y: 450, width: 250, height: 50, color: '#2a5f2a' },
+            { x: 200, y: 350, width: 150, height: 20, color: '#3a7f3a' },
+            { x: 450, y: 300, width: 150, height: 20, color: '#3a7f3a' },
+            { x: 100, y: 250, width: 120, height: 20, color: '#3a7f3a' },
+            { x: 600, y: 200, width: 150, height: 20, color: '#3a7f3a' },
+            { x: 350, y: 150, width: 100, height: 20, color: '#3a7f3a' },
+            { x: 50, y: 120, width: 120, height: 20, color: '#3a7f3a' }
+        ];
+        
+        // Coins
+        const coins = [
+            { x: 275, y: 320, width: 20, height: 20, collected: false },
+            { x: 525, y: 270, width: 20, height: 20, collected: false },
+            { x: 160, y: 220, width: 20, height: 20, collected: false },
+            { x: 665, y: 170, width: 20, height: 20, collected: false },
+            { x: 400, y: 120, width: 20, height: 20, collected: false },
+            { x: 100, y: 90, width: 20, height: 20, collected: false },
+            { x: 700, y: 420, width: 20, height: 20, collected: false },
+            { x: 425, y: 420, width: 20, height: 20, collected: false }
+        ];
+        
+        // Goal (Triforce)
+        const goal = {
+            x: 85,
+            y: 70,
+            width: 40,
+            height: 40
+        };
+        
+        // Input handling
+        const keys = {};
+        
+        window.addEventListener('keydown', (e) => {
+            keys[e.key] = true;
+            if (e.key === 'r' || e.key === 'R') {
+                resetGame();
+            }
+        });
+        
+        window.addEventListener('keyup', (e) => {
+            keys[e.key] = false;
+        });
+        
+        // Reset game
+        function resetGame() {
+            player.x = 50;
+            player.y = 350;
+            player.velocityY = 0;
+            player.velocityX = 0;
+            player.jumping = false;
+            game.score = 0;
+            game.coins = 0;
+            game.time = 0;
+            game.gameOver = false;
+            game.victory = false;
+            coins.forEach(coin => coin.collected = false);
+            hideMessage();
+            updateUI();
+        }
+        
+        // Show message
+        function showMessage(text) {
+            document.getElementById('messageText').innerHTML = text;
+            document.getElementById('gameMessage').classList.add('show');
+        }
+        
+        function hideMessage() {
+            document.getElementById('gameMessage').classList.remove('show');
+        }
+        
+        document.getElementById('restartBtn').addEventListener('click', resetGame);
+        
+        // Update UI
+        function updateUI() {
+            document.getElementById('score').textContent = game.score;
+            document.getElementById('coins').textContent = game.coins;
+            document.getElementById('time').textContent = Math.floor(game.time / 60);
+        }
+        
+        // Collision detection
+        function checkCollision(rect1, rect2) {
+            return rect1.x < rect2.x + rect2.width &&
+                   rect1.x + rect1.width > rect2.x &&
+                   rect1.y < rect2.y + rect2.height &&
+                   rect1.y + rect1.height > rect2.y;
+        }
+        
+        // Update player
+        function updatePlayer() {
+            // Horizontal movement
+            if (keys['ArrowLeft'] || keys['a'] || keys['A']) {
+                player.velocityX = -player.speed;
+                player.direction = -1;
+            } else if (keys['ArrowRight'] || keys['d'] || keys['D']) {
+                player.velocityX = player.speed;
+                player.direction = 1;
+            } else {
+                player.velocityX *= friction;
+            }
+            
+            // Jumping
+            if ((keys[' '] || keys['ArrowUp'] || keys['w'] || keys['W']) && !player.jumping && player.grounded) {
+                player.velocityY = jumpStrength;
+                player.jumping = true;
+                player.grounded = false;
+            }
+            
+            // Apply gravity
+            player.velocityY += gravity;
+            
+            // Limit velocities
+            if (Math.abs(player.velocityX) > maxSpeed) {
+                player.velocityX = maxSpeed * Math.sign(player.velocityX);
+            }
+            
+            // Update position
+            player.x += player.velocityX;
+            player.y += player.velocityY;
+            
+            // Screen boundaries
+            if (player.x < 0) player.x = 0;
+            if (player.x + player.width > canvas.width) player.x = canvas.width - player.width;
+            
+            // Check platform collisions
+            player.grounded = false;
+            platforms.forEach(platform => {
+                if (checkCollision(player, platform)) {
+                    // Landing on top
+                    if (player.velocityY > 0 && player.y + player.height - player.velocityY <= platform.y + 5) {
+                        player.y = platform.y - player.height;
+                        player.velocityY = 0;
+                        player.jumping = false;
+                        player.grounded = true;
+                    }
+                    // Hitting from below
+                    else if (player.velocityY < 0 && player.y - player.velocityY >= platform.y + platform.height - 5) {
+                        player.y = platform.y + platform.height;
+                        player.velocityY = 0;
+                    }
+                    // Side collisions
+                    else {
+                        if (player.x < platform.x) {
+                            player.x = platform.x - player.width;
+                        } else {
+                            player.x = platform.x + platform.width;
+                        }
+                        player.velocityX = 0;
+                    }
+                }
+            });
+            
+            // Check coin collection
+            coins.forEach(coin => {
+                if (!coin.collected && checkCollision(player, coin)) {
+                    coin.collected = true;
+                    game.coins++;
+                    game.score += 100;
+                    updateUI();
+                }
+            });
+            
+            // Check goal
+            if (checkCollision(player, goal) && !game.victory) {
+                game.victory = true;
+                let bonus = game.coins * 50;
+                game.score += bonus;
+                updateUI();
+                showMessage(`
+                    <span class="triforce">▲</span><br><br>
+                    VICTORY!<br><br>
+                    You found the Triforce!<br><br>
+                    Score: ${game.score}<br>
+                    Time: ${Math.floor(game.time / 60)}s
+                `);
+            }
+            
+            // Fall off screen
+            if (player.y > canvas.height) {
+                game.gameOver = true;
+                showMessage(`
+                    GAME OVER<br><br>
+                    You fell into the abyss!<br><br>
+                    Score: ${game.score}
+                `);
+            }
+            
+            // Animation
+            player.animCounter++;
+            if (player.animCounter > 10) {
+                player.animFrame = (player.animFrame + 1) % 2;
+                player.animCounter = 0;
+            }
+        }
+        
+        // Draw player (Link-inspired character)
+        function drawPlayer() {
+            ctx.save();
+            
+            // Shadow
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+            ctx.fillRect(player.x + 5, player.y + player.height - 2, player.width - 10, 4);
+            
+            if (player.direction === -1) {
+                ctx.translate(player.x + player.width, player.y);
+                ctx.scale(-1, 1);
+            } else {
+                ctx.translate(player.x, player.y);
+            }
+            
+            // Hat (green)
+            ctx.fillStyle = '#2a5f2a';
+            ctx.beginPath();
+            ctx.moveTo(8, 8);
+            ctx.lineTo(15, 0);
+            ctx.lineTo(22, 8);
+            ctx.fill();
+            
+            // Head (skin tone)
+            ctx.fillStyle = '#ffc896';
+            ctx.fillRect(8, 8, 14, 12);
+            
+            // Hair
+            ctx.fillStyle = '#8b6f47';
+            ctx.fillRect(8, 8, 14, 4);
+            
+            // Eyes
+            ctx.fillStyle = '#000';
+            ctx.fillRect(10, 12, 2, 2);
+            ctx.fillRect(18, 12, 2, 2);
+            
+            // Body (tunic)
+            ctx.fillStyle = '#3a7f3a';
+            ctx.fillRect(7, 20, 16, 15);
+            
+            // Belt
+            ctx.fillStyle = '#8b7355';
+            ctx.fillRect(7, 27, 16, 3);
+            
+            // Arms
+            ctx.fillStyle = '#3a7f3a';
+            ctx.fillRect(5, 22, 4, 10);
+            ctx.fillRect(21, 22, 4, 10);
+            
+            // Legs
+            ctx.fillStyle = '#2a5f2a';
+            ctx.fillRect(9, 35, 5, 5);
+            ctx.fillRect(16, 35, 5, 5);
+            
+            // Boots
+            ctx.fillStyle = '#8b6f47';
+            ctx.fillRect(9, 38, 5, 2);
+            ctx.fillRect(16, 38, 5, 2);
+            
+            ctx.restore();
+        }
+        
+        // Draw platforms
+        function drawPlatforms() {
+            platforms.forEach(platform => {
+                // Platform top
+                ctx.fillStyle = platform.color;
+                ctx.fillRect(platform.x, platform.y, platform.width, platform.height);
+                
+                // Platform border
+                ctx.strokeStyle = '#1a4f1a';
+                ctx.lineWidth = 2;
+                ctx.strokeRect(platform.x, platform.y, platform.width, platform.height);
+                
+                // Grass texture
+                ctx.fillStyle = '#4a9f4a';
+                for (let i = 0; i < platform.width; i += 10) {
+                    ctx.fillRect(platform.x + i, platform.y, 2, 3);
+                    ctx.fillRect(platform.x + i + 5, platform.y, 2, 3);
+                }
+            });
+        }
+        
+        // Draw coins (rupees)
+        function drawCoins() {
+            coins.forEach(coin => {
+                if (!coin.collected) {
+                    ctx.save();
+                    ctx.translate(coin.x + coin.width / 2, coin.y + coin.height / 2);
+                    ctx.rotate(Math.sin(game.time / 20) * 0.2);
+                    
+                    // Rupee shape
+                    ctx.fillStyle = '#d4af37';
+                    ctx.beginPath();
+                    ctx.moveTo(0, -8);
+                    ctx.lineTo(6, -3);
+                    ctx.lineTo(6, 3);
+                    ctx.lineTo(0, 8);
+                    ctx.lineTo(-6, 3);
+                    ctx.lineTo(-6, -3);
+                    ctx.closePath();
+                    ctx.fill();
+                    
+                    // Highlight
+                    ctx.fillStyle = '#fff';
+                    ctx.fillRect(-2, -4, 3, 3);
+                    
+                    ctx.restore();
+                }
+            });
+        }
+        
+        // Draw goal (Triforce)
+        function drawGoal() {
+            ctx.save();
+            ctx.translate(goal.x + goal.width / 2, goal.y + goal.height / 2);
+            
+            // Glow effect
+            const pulse = Math.sin(game.time / 10) * 0.3 + 0.7;
+            ctx.shadowColor = '#d4af37';
+            ctx.shadowBlur = 20 * pulse;
+            
+            ctx.fillStyle = '#d4af37';
+            
+            // Top triangle
+            ctx.beginPath();
+            ctx.moveTo(0, -15);
+            ctx.lineTo(-8, 0);
+            ctx.lineTo(8, 0);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Bottom left triangle
+            ctx.beginPath();
+            ctx.moveTo(-12, 0);
+            ctx.lineTo(-4, 0);
+            ctx.lineTo(-8, 12);
+            ctx.closePath();
+            ctx.fill();
+            
+            // Bottom right triangle
+            ctx.beginPath();
+            ctx.moveTo(4, 0);
+            ctx.lineTo(12, 0);
+            ctx.lineTo(8, 12);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.restore();
+        }
+        
+        // Draw background
+        function drawBackground() {
+            // Sky gradient
+            const gradient = ctx.createLinearGradient(0, 0, 0, canvas.height);
+            gradient.addColorStop(0, '#87ceeb');
+            gradient.addColorStop(1, '#b0d9f0');
+            ctx.fillStyle = gradient;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Clouds
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+            ctx.beginPath();
+            ctx.arc(100 + (game.time % 800), 80, 25, 0, Math.PI * 2);
+            ctx.arc(130 + (game.time % 800), 80, 30, 0, Math.PI * 2);
+            ctx.arc(160 + (game.time % 800), 80, 25, 0, Math.PI * 2);
+            ctx.fill();
+            
+            ctx.beginPath();
+            ctx.arc(400 + (game.time % 1000) * 0.5, 120, 30, 0, Math.PI * 2);
+            ctx.arc(440 + (game.time % 1000) * 0.5, 120, 35, 0, Math.PI * 2);
+            ctx.arc(480 + (game.time % 1000) * 0.5, 120, 30, 0, Math.PI * 2);
+            ctx.fill();
+        }
+        
+        // Main game loop
+        function gameLoop() {
+            if (!game.gameOver && !game.victory) {
+                game.time++;
+                if (game.time % 60 === 0) {
+                    updateUI();
+                }
+            }
+            
+            // Clear canvas
+            drawBackground();
+            
+            // Draw game objects
+            drawPlatforms();
+            drawCoins();
+            drawGoal();
+            drawPlayer();
+            
+            // Update player
+            if (!game.gameOver && !game.victory) {
+                updatePlayer();
+            }
+            
+            requestAnimationFrame(gameLoop);
+        }
+        
+        // Start game
+        updateUI();
+        gameLoop();
+    </script>
+</body>
+</html>
